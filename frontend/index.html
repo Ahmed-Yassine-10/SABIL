@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4F46E5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A0F1E" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="SABIL — Startup Acceleration & Business Intelligence for Launch : diagnostic de maturité, scoring explicable, feuille de route, copilote IA."
+    />
+    <title>SABIL · Startup Acceleration & Business Intelligence for Launch</title>
+    <script>
+      // Prevent flash of wrong theme before React mounts.
+      (function () {
+        try {
+          var saved = localStorage.getItem("ains-mode");
+          var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+          var c = document.documentElement.style;
+          c.colorScheme = dark ? "dark" : "light";
+          c.backgroundColor = dark ? "#0A0F1E" : "#F4F6FB";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,120 @@
+# Maturity taxonomy: dimension scoring rules + per-stage dimension floors.
+#
+# Dimension scoring: for each dimension, rules are evaluated top to bottom.
+# The dimension score = the HIGHEST `score` among all rules whose `when` is true.
+# `evidence` lists the fact keys that justify the rule (for traceability).
+#
+# Stage classification: the classified stage = the highest stage whose `floors`
+# are ALL satisfied by the dimension scores (monotonic).
+
+stages:
+  - id: 1
+    name: { fr: "Idéation", ar: "الفكرة" }
+    floors: { market: 0, product: 0, business_model: 0, team_org: 0, finance_legal: 0 }
+  - id: 2
+    name: { fr: "Validation marché", ar: "تأكيد السوق" }
+    floors: { market: 2, product: 2, business_model: 0, team_org: 1, finance_legal: 0 }
+  - id: 3
+    name: { fr: "Structuration", ar: "الهيكلة" }
+    floors: { market: 2, product: 2, business_model: 2, team_org: 2, finance_legal: 2 }
+  - id: 4
+    name: { fr: "Levée de fonds", ar: "جمع التمويل" }
+    floors: { market: 3, product: 3, business_model: 3, team_org: 2, finance_legal: 3 }
+  - id: 5
+    name: { fr: "Préparation lancement", ar: "التحضير للإطلاق" }
+    floors: { market: 3, product: 4, business_model: 3, team_org: 3, finance_legal: 3 }
+  - id: 6
+    name: { fr: "Croissance", ar: "النمو" }
+    floors: { market: 4, product: 4, business_model: 4, team_org: 4, finance_legal: 4 }
+
+dimensions:
+  market:
+    rules:
+      - when: "problem_statement == True"
+        score: 1
+        evidence: [problem_statement]
+        because: { fr: "Problème formulé", ar: "تمت صياغة المشكلة" }
+      - when: "get('customer_interviews', 0) >= 5 or target_segment_defined == True"
+        score: 2
+        evidence: [customer_interviews, target_segment_defined]
+        because: { fr: "Segment cible / premiers entretiens", ar: "شريحة مستهدفة / مقابلات أولى" }
+      - when: "get('customer_interviews', 0) >= 10 and target_segment_defined == True"
+        score: 3
+        evidence: [customer_interviews, target_segment_defined]
+        because: { fr: "Validation marché substantielle", ar: "تأكيد سوق جوهري" }
+      - when: "get('paying_customers', 0) >= 1"
+        score: 3
+        evidence: [paying_customers]
+        because: { fr: "Clients payants confirmés", ar: "عملاء يدفعون مؤكدون" }
+      - when: "get('paying_customers', 0) >= 10 and revenue_growing == True"
+        score: 4
+        evidence: [paying_customers, revenue_growing]
+        because: { fr: "Traction en croissance", ar: "جذب متنامٍ" }
+
+  product:
+    rules:
+      - when: "mvp_status == 'prototype'"
+        score: 2
+        evidence: [mvp_status]
+        because: { fr: "Prototype existant", ar: "نموذج أولي موجود" }
+      - when: "mvp_status == 'mvp'"
+        score: 3
+        evidence: [mvp_status]
+        because: { fr: "MVP fonctionnel", ar: "منتج أولي قابل للاستخدام" }
+      - when: "mvp_status in ['launched_pilot', 'scaling']"
+        score: 4
+        evidence: [mvp_status]
+        because: { fr: "Produit lancé", ar: "منتج تم إطلاقه" }
+
+  business_model:
+    rules:
+      - when: "business_model_defined == True"
+        score: 2
+        evidence: [business_model_defined]
+        because: { fr: "Modèle économique défini", ar: "نموذج عمل محدد" }
+      - when: "business_model_defined == True and pricing_defined == True"
+        score: 3
+        evidence: [business_model_defined, pricing_defined]
+        because: { fr: "Modèle + stratégie de prix", ar: "نموذج + استراتيجية تسعير" }
+      - when: "business_model_defined == True and pricing_defined == True and get('monthly_revenue', 0) > 0"
+        score: 4
+        evidence: [business_model_defined, pricing_defined, monthly_revenue]
+        because: { fr: "Modèle validé par le revenu", ar: "نموذج مؤكد بالإيرادات" }
+
+  team_org:
+    rules:
+      - when: "True"
+        score: 1
+        evidence: []
+        because: { fr: "Porteur de projet présent", ar: "صاحب المشروع موجود" }
+      - when: "get('cofounders', 0) >= 1"
+        score: 2
+        evidence: [cofounders]
+        because: { fr: "Équipe co-fondatrice", ar: "فريق مؤسس مشارك" }
+      - when: "get('team_size', 0) >= 3"
+        score: 3
+        evidence: [team_size]
+        because: { fr: "Équipe structurée", ar: "فريق منظم" }
+      - when: "get('team_size', 0) >= 5"
+        score: 4
+        evidence: [team_size]
+        because: { fr: "Équipe d'échelle", ar: "فريق بحجم كافٍ للتوسع" }
+
+  finance_legal:
+    rules:
+      - when: "legal_status == 'in_progress'"
+        score: 1
+        evidence: [legal_status]
+        because: { fr: "Création juridique en cours", ar: "التأسيس القانوني جارٍ" }
+      - when: "legal_status == 'registered'"
+        score: 2
+        evidence: [legal_status]
+        because: { fr: "Entreprise enregistrée", ar: "مؤسسة مسجلة" }
+      - when: "legal_status == 'registered' and has_financials == True"
+        score: 3
+        evidence: [legal_status, has_financials]
+        because: { fr: "Projections financières prêtes", ar: "توقعات مالية جاهزة" }
+      - when: "legal_status == 'registered' and has_financials == True and has_pitch_deck == True and seeking_funding == True"
+        score: 4
+        evidence: [legal_status, has_financials, has_pitch_deck, seeking_funding]
+        because: { fr: "Dossier d'investissement complet", ar: "ملف استثمار كامل" }

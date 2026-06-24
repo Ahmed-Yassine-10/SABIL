@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SABIL — Pitch Deck</title>
+<style>
+  :root{
+    --indigo:#4F46E5; --indigo-light:#818CF8; --emerald:#059669; --emerald-light:#34D399;
+    --ink:#0A0F1E; --ink-soft:#1A2335; --muted:#5A6781; --paper:#FFFFFF; --bg:#F4F6FB;
+    --line:#E3E8F2; --amber:#F59E0B; --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(79,70,229,.14), transparent 60%),
+      radial-gradient(1000px 600px at 110% 110%, rgba(5,150,105,.12), transparent 55%),
+      var(--bg);
+    color:var(--ink-soft); -webkit-font-smoothing:antialiased; overflow:hidden;
+  }
+  .deck{height:100vh;display:flex;align-items:center;justify-content:center;padding:4vh 5vw}
+  .slide{
+    display:none; width:min(1040px,92vw); max-height:88vh; overflow:auto;
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:0 30px 80px -30px rgba(16,24,48,.35); padding:48px 56px; position:relative;
+    animation:rise .4s cubic-bezier(.2,.7,.2,1);
+  }
+  .slide.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .eyebrow{
+    text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;
+    color:var(--indigo); display:flex;align-items:center;gap:10px;margin-bottom:18px;
+  }
+  .eyebrow .dot{width:9px;height:9px;border-radius:50%;background:var(--emerald)}
+  h1{font-size:54px;line-height:1.04;letter-spacing:-.02em;color:var(--ink);font-weight:800;margin-bottom:14px}
+  h2{font-size:34px;line-height:1.1;letter-spacing:-.015em;color:var(--ink);font-weight:800;margin-bottom:18px}
+  h3{font-size:18px;color:var(--indigo);font-weight:700;margin:18px 0 8px}
+  p{font-size:18px;line-height:1.6;color:var(--ink-soft);margin-bottom:12px}
+  p.lead{font-size:22px;color:var(--muted)}
+  .muted{color:var(--muted)}
+  strong{color:var(--ink)}
+  ul{list-style:none;margin:8px 0}
+  li{font-size:18px;line-height:1.55;color:var(--ink-soft);padding:7px 0 7px 30px;position:relative}
+  li::before{content:"";position:absolute;left:4px;top:15px;width:9px;height:9px;border-radius:3px;
+    background:linear-gradient(135deg,var(--indigo),var(--emerald))}
+  .quote{
+    border-left:4px solid var(--amber); background:rgba(245,158,11,.07);
+    padding:16px 22px; border-radius:0 12px 12px 0; margin:18px 0; font-size:20px; color:var(--ink);
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font-size:13px;font-weight:600;color:var(--indigo);background:rgba(79,70,229,.08);
+    border:1px solid rgba(79,70,229,.2);padding:6px 12px;border-radius:999px}
+  .chip.em{color:var(--emerald);background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.22)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:17px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+  td .big{font-weight:800;color:var(--emerald);font-variant-numeric:tabular-nums}
+  pre{background:var(--ink);color:#E9EDF7;border-radius:12px;padding:18px 20px;font-size:14px;
+    line-height:1.55;overflow:auto;font-family:'SF Mono',Consolas,monospace;margin-top:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 34px}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .metric{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .metric .n{font-size:36px;font-weight:800;color:var(--indigo);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .metric .l{font-size:13px;color:var(--muted);margin-top:4px}
+  .brandmark{display:inline-flex;align-items:center;gap:14px;margin-bottom:26px}
+  .brandmark .logo{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--indigo),var(--emerald));color:#fff}
+  .brandmark .name{font-weight:800;font-size:26px;color:var(--ink);letter-spacing:-.01em}
+  .footer{position:fixed;bottom:16px;left:0;right:0;display:flex;align-items:center;
+    justify-content:space-between;padding:0 28px;font-size:12px;color:var(--muted);pointer-events:none}
+  .progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--indigo),var(--emerald));transition:width .3s}
+  .nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+  .nav button{border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);
+    width:34px;height:34px;border-radius:9px;font-size:16px;cursor:pointer;box-shadow:0 4px 12px -6px rgba(0,0,0,.2)}
+  .nav button:hover{border-color:var(--indigo);color:var(--indigo)}
+  @media (max-width:640px){.slide{padding:30px 24px}h1{font-size:36px}h2{font-size:26px}.grid2,.metrics{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide active">
+    <div class="brandmark">
+      <img src="logo.png" alt="SABIL" style="height:60px;width:auto;display:block" />
+    </div>
+    <h1>De la perception à un diagnostic<br/>fondé sur les preuves.</h1>
+    <p style="font-size:15px;font-weight:700;letter-spacing:.08em;color:var(--emerald);margin-bottom:14px">STARTUP ACCELERATION &amp; BUSINESS INTELLIGENCE FOR LAUNCH</p>
+    <p class="lead">Le copilote IA qui dit à l'entrepreneur où il en est <strong>vraiment</strong>,
+      ce qui le bloque, et exactement quoi faire ensuite — relié aux vrais dispositifs de
+      l'écosystème tunisien.</p>
+    <div class="chips">
+      <span class="chip">Diagnostic adaptatif</span>
+      <span class="chip">Scoring explicable</span>
+      <span class="chip em">Feuille de route fondée</span>
+      <span class="chip em">Copilote IA</span>
+    </div>
+    <p class="muted" style="margin-top:26px;font-size:14px">Hackathon AINS 2026 · L'IA au service de l'entrepreneuriat · PNUD / GEWEET · Investisseurs · Experts IA</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Le problème</div>
+    <h2>L'entrepreneur évalue mal sa propre maturité — et rien ne le lui dit.</h2>
+    <p>Un fondateur entre, convaincu d'être <strong>prêt à lever des fonds</strong>. Pas d'entité
+      juridique, pas de business model validé, deux conversations clients. Chaque outil
+      d'orientation <strong>lui donne raison</strong> : il reflète sa perception. On l'envoie vers un
+      financement inéligible, il perd des mois, et n'apprend jamais ce qui le bloquait.</p>
+    <div class="quote">Le problème n'est pas le manque d'information. C'est la <strong>sur/sous-estimation
+      systématique de la maturité</strong> — et l'absence d'outil qui diagnostique.</div>
+    <p class="muted">Mauvaise orientation → ressources gaspillées, côté fondateurs <em>et</em> côté
+      programmes d'accompagnement (PNUD, GEWEET, incubateurs).</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>La solution</div>
+    <h2>SABIL transforme l'auto-perception en diagnostic basé sur les preuves.</h2>
+    <div class="grid2">
+      <ul>
+        <li><strong>Entretien adaptatif</strong> qui se ramifie selon les réponses.</li>
+        <li><strong>Classification</strong> sur 6 étapes, tracée jusqu'aux données.</li>
+        <li><strong>Écart perception ↔ réalité</strong> + blocages hiérarchisés.</li>
+      </ul>
+      <ul>
+        <li><strong>Scoring multi-dimensionnel</strong> explicable (5 composites).</li>
+        <li><strong>Feuille de route fondée</strong> sur de vraies ressources tunisiennes.</li>
+        <li><strong>Copilote IA</strong> : conseils + journal d'actions, recalcul en direct.</li>
+      </ul>
+    </div>
+    <p class="muted" style="margin-top:16px">L'incertitude est <strong>toujours affichée</strong>, jamais cachée.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Démo — le fil conducteur</div>
+    <h2>« Convaincu d'être prêt à lever »</h2>
+    <ul>
+      <li>Auto-évaluation déclarée : <strong>Étape 4 — Levée de fonds</strong>.</li>
+      <li>Diagnostic SABIL : <strong>Étape 2</strong> — pas de structure juridique, business model non défini.</li>
+      <li>SABIL nomme l'<strong>écart</strong> (« surestimation »), les <strong>blocages prioritaires</strong>, et la <strong>feuille de route</strong> : APII Guichet Unique → Startup Act → validation marché.</li>
+    </ul>
+    <div class="quote">Moment fort : on modifie <strong>une seule réponse</strong> → tout le diagnostic se
+      recalcule avec <strong>surlignage avant/après</strong>. Puis, dans le copilote : « j'ai enregistré
+      ma société » → le score grimpe, la roadmap se régénère.</div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Ce qui nous différencie · 1/2</div>
+    <h2>Pas seulement cocher des cases.</h2>
+    <ul>
+      <li><strong>Chaîne d'événements visible en direct</strong> — éditer une réponse recalcule et met en évidence ce qui change.</li>
+      <li><strong>Un persona mémorable</strong> — l'histoire de l'écart perception/réalité, pas un diff de champs.</li>
+      <li><strong>Évaluation rigoureuse</strong> — matrice de confusion, variance, Precision@3 en tableaux.</li>
+      <li><strong>Base de connaissances réutilisable</strong> — 35 ressources vérifiées, dataset autonome publiable.</li>
+    </ul>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Ce qui nous différencie · 2/2</div>
+    <h2>L'IA additive, le déterminisme aux commandes.</h2>
+    <ul>
+      <li><strong>Incertitude explicite</strong> — chaque résultat affiche sa confiance.</li>
+      <li><strong>Validation utilisateur réelle</strong> — test documenté avec une personne réelle.</li>
+      <li><strong>Pitch ancré sur le problème humain</strong>, pas une liste de fonctionnalités.</li>
+      <li><strong>Intelligence hybride</strong> — moteur de règles = source de vérité ; tout marche sans clé API.</li>
+      <li><strong>Bascule IA à deux fournisseurs</strong> — Gemini → Groq en secours automatique.</li>
+    </ul>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Architecture</div>
+    <h2>Le moteur de règles décide. L'IA raconte.</h2>
+    <pre>Entretien adaptatif (branching.py + questions.yaml)
+      │  facts (+ questions spécifiques générées par l'IA)
+      ▼
+Moteur déterministe : scoring.py + taxonomy.yaml
+      │  → étape + scores par dimension + preuves
+      ├── Écarts (gaps.py) + Blocages (blockers.yaml)
+      ├── Scoring F2 : composite = 0,65·moyenne + 0,35·min(fondamentaux)
+      └── Récupération RAG (retrieval.py) → Feuille de route (roadmap.py)
+      ▼
+IA additive & failure-safe (Gemini → Groq) : synthèse · conseils · narration</pre>
+    <p class="muted" style="margin-top:14px">Auditable, reproductible, démo-safe.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>La preuve — évaluation rigoureuse</div>
+    <h2>Des chiffres, pas des promesses.</h2>
+    <div class="metrics">
+      <div class="metric"><div class="n">100%</div><div class="l">Précision de classification (étape exacte)</div></div>
+      <div class="metric"><div class="n">87,5%</div><div class="l">Retrieval Precision@3 (feuille de route)</div></div>
+      <div class="metric"><div class="n">1,00</div><div class="l">MRR@5 (1er résultat pertinent en tête)</div></div>
+    </div>
+    <p class="muted" style="margin-top:18px">Matrice de confusion 6×6 + variance de score + Precision@3 →
+      tableaux <strong>auto-générés</strong> par la suite de tests dans <code>docs/evaluation_report.md</code>.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Base de connaissances</div>
+    <h2>35 ressources réelles — un dataset réutilisable.</h2>
+    <p>Programmes d'appui, financements, capital-risque & business angels, incubateurs,
+      démarches administratives & normes de l'écosystème tunisien.</p>
+    <div class="chips">
+      <span class="chip">APII</span><span class="chip">Startup Act / Smart Capital</span>
+      <span class="chip">BFPME</span><span class="chip em">Flat6Labs</span>
+      <span class="chip em">216 Capital</span><span class="chip">AfricInvest</span>
+      <span class="chip">INNORPI</span><span class="chip">CEPEX</span>
+      <span class="chip em">Enda Tamweel</span><span class="chip">PNUD</span>
+      <span class="chip">GIZ</span><span class="chip em">Mashrou3i</span><span class="chip">IntilaQ</span>
+    </div>
+    <p class="muted" style="margin-top:18px">Clés de jointure <code>target_stages · target_dimensions ·
+      addresses_blockers</code> → chaque recommandation <strong>trace</strong> vers un constat <em>et</em> une
+      source vérifiable. Publiable de façon autonome.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Le copilote IA</div>
+    <h2>L'orientation devient un accompagnement continu.</h2>
+    <div class="quote">« J'ai signé un contrat avec un distributeur. » · « J'ai obtenu un financement BFPME. »
+      · « J'ai défini mon business model. » <span class="muted">(ou téléverse un business plan)</span></div>
+    <ul>
+      <li>Le copilote <strong>conseille</strong>, puis <strong>extrait les faits structurés</strong> du langage naturel.</li>
+      <li>Il les <strong>valide</strong> (aucun fait inventé) et les <strong>enregistre</strong>.</li>
+      <li>Le <strong>score se recalcule</strong> et la <strong>feuille de route se régénère</strong>, en direct.</li>
+      <li>Chaque réponse indique <strong>quel modèle a répondu</strong> (Gemini / Groq).</li>
+    </ul>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Impact</div>
+    <h2>Un langage commun pour tout l'écosystème.</h2>
+    <div class="grid2">
+      <div>
+        <h3>Pour l'entrepreneur</h3>
+        <p>Une vérité honnête, des priorités claires, les bonnes portes — moins de mois perdus.</p>
+        <h3>Pour les programmes (PNUD/GEWEET)</h3>
+        <p>Candidats mieux orientés, décisions d'accompagnement fondées sur des preuves.</p>
+      </div>
+      <div>
+        <h3>Pour l'écosystème</h3>
+        <p>Un dataset structuré des dispositifs tunisiens, réutilisable au-delà de SABIL.</p>
+        <h3>Accessibilité</h3>
+        <p>Bilingue <strong>FR / AR</strong> avec <strong>RTL</strong> complet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Pile technique</div>
+    <h2>Robuste, testée, prête à démontrer.</h2>
+    <div class="grid2">
+      <ul>
+        <li><strong>Backend</strong> — Python · FastAPI · SQLAlchemy 2.0 · règles YAML · pypdf.</li>
+        <li><strong>IA</strong> — Gemini → Groq (bascule auto), JSON structuré, failure-safe.</li>
+      </ul>
+      <ul>
+        <li><strong>Frontend</strong> — Vite · React · TS · MUI · i18n FR/AR + RTL · Recharts.</li>
+        <li><strong>Qualité</strong> — 20 tests · évaluation auto-générée · mode sombre.</li>
+      </ul>
+    </div>
+    <p class="muted" style="margin-top:16px">4 features livrées de bout en bout :
+      <strong>Diagnostic adaptatif · Scoring explicable · Feuille de route RAG · Copilote IA</strong>.</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide">
+    <div class="eyebrow"><span class="dot"></span>Feuille de route produit</div>
+    <h2>Conçu pour passer à l'échelle.</h2>
+    <ul>
+      <li><strong>Court terme</strong> — 100+ ressources ; embeddings (vector store) sur la couche lexicale.</li>
+      <li><strong>Moyen terme</strong> — tableau de bord pour les programmes (cohortes, suivi d'étape).</li>
+      <li><strong>Long terme</strong> — RAG juridique approfondi, API ouverte pour incubateurs, suivi longitudinal.</li>
+    </ul>
+    <p class="muted" style="margin-top:14px">SQLite → Postgres (JSON→JSONB) sans changement de code.</p>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide">
+    <div class="brandmark">
+      <img src="logo.png" alt="SABIL" style="height:60px;width:auto;display:block" />
+    </div>
+    <h1>Il ne répond pas aux questions.<br/>Il dit la vérité — preuve à l'appui.</h1>
+    <p class="lead">Diagnostic fondé · Scoring explicable · Feuille de route reliée à de vraies
+      ressources · Copilote IA qui apprend de chaque action.</p>
+    <div class="chips">
+      <span class="chip">Merci</span>
+      <span class="chip em">Démo en direct disponible</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer">
+  <span>SABIL · Startup Acceleration &amp; Business Intelligence for Launch</span>
+  <span id="counter">1 / 14</span>
+</div>
+<div class="nav">
+  <button onclick="go(-1)" aria-label="Précédent">‹</button>
+  <button onclick="go(1)" aria-label="Suivant">›</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle('active', n===i));
+    document.getElementById('counter').textContent = (i+1)+' / '+slides.length;
+    document.getElementById('progress').style.width = ((i+1)/slides.length*100)+'%';
+    document.querySelector('.slide.active').scrollTop = 0;
+  }
+  function go(d){ i = Math.max(0, Math.min(slides.length-1, i+d)); render(); }
+  document.addEventListener('keydown', e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); go(1); }
+    else if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); go(-1); }
+    else if(e.key==='Home'){ i=0; render(); }
+    else if(e.key==='End'){ i=slides.length-1; render(); }
+  });
+  // swipe (touch)
+  let x0=null;
+  document.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+  document.addEventListener('touchend',e=>{ if(x0===null)return;
+    const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50) go(dx<0?1:-1); x0=null; });
+  render();
+</script>
+</body>
+</html>

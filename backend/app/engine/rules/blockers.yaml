@@ -1,0 +1,112 @@
+# Blocker taxonomy mapped to (domain, dimension).
+# A blocker fires when `when` evaluates true. The namespace exposes:
+#   - all collected facts (sector, legal_status, ...)
+#   - the five dimension scores by name (market, product, business_model, team_org, finance_legal)
+#   - get(key, default) helper for possibly-missing facts
+#
+# kind: structural_gap (a real missing capability) | missing_information (not enough data).
+# severity: high | medium | low  -> base weight for ranking.
+# rank_score (computed in code) = severity_weight * proximity * confidence,
+#   where proximity is higher when the blocker gates the immediate next stage.
+
+blockers:
+  - id: no_legal_structure
+    domain: legal
+    dimension: finance_legal
+    kind: structural_gap
+    severity: high
+    when: "legal_status == 'none' and (seeking_funding == True or get('monthly_revenue', 0) > 0)"
+    title: { fr: "Absence de structure juridique", ar: "غياب الكيان القانوني" }
+    explanation:
+      fr: "Vous cherchez du financement ou générez des revenus sans entité juridique enregistrée — un préalable bloquant."
+      ar: "تبحث عن تمويل أو تحقق إيرادات دون كيان قانوني مسجل — وهو شرط أساسي معطِّل."
+    evidence_facts: [legal_status, seeking_funding, monthly_revenue]
+
+  - id: no_market_validation
+    domain: market
+    dimension: market
+    kind: structural_gap
+    severity: high
+    when: "market < 2 and product >= 3"
+    title: { fr: "Produit en avance sur la validation marché", ar: "المنتج متقدم على تأكيد السوق" }
+    explanation:
+      fr: "Votre produit est avancé mais la demande n'est pas validée : risque de construire ce que personne n'achètera."
+      ar: "منتجك متقدم لكن الطلب غير مؤكد: خطر بناء ما لن يشتريه أحد."
+    evidence_facts: [customer_interviews, target_segment_defined, mvp_status]
+
+  - id: unvalidated_traction_claim
+    domain: market
+    dimension: market
+    kind: structural_gap
+    severity: medium
+    when: "claims_traction == True and 'none' in get('traction_evidence', ['none'])"
+    title: { fr: "Traction revendiquée sans preuve", ar: "جذب مُدّعى دون دليل" }
+    explanation:
+      fr: "Vous revendiquez une traction commerciale mais ne pouvez documenter aucune preuve formelle."
+      ar: "تدّعي جذبًا تجاريًا لكنك لا تستطيع توثيق أي دليل رسمي."
+    evidence_facts: [claims_traction, traction_evidence]
+
+  - id: no_business_model
+    domain: financial
+    dimension: business_model
+    kind: structural_gap
+    severity: high
+    when: "business_model_defined == False and self_stage >= 3"
+    title: { fr: "Modèle économique non défini", ar: "نموذج عمل غير محدد" }
+    explanation:
+      fr: "Vous vous situez en structuration ou au-delà sans modèle économique défini — fondation manquante."
+      ar: "تضع نفسك في مرحلة الهيكلة أو أبعد دون نموذج عمل محدد — أساس مفقود."
+    evidence_facts: [business_model_defined]
+
+  - id: missing_financials
+    domain: financial
+    dimension: finance_legal
+    kind: structural_gap
+    severity: medium
+    when: "seeking_funding == True and has_financials == False"
+    title: { fr: "Projections financières manquantes", ar: "توقعات مالية مفقودة" }
+    explanation:
+      fr: "Vous recherchez un financement sans projections financières documentées — bloquant pour la plupart des dispositifs."
+      ar: "تبحث عن تمويل دون توقعات مالية موثقة — معطِّل لمعظم الآليات."
+    evidence_facts: [seeking_funding, has_financials]
+
+  - id: missing_food_cert
+    domain: legal
+    dimension: finance_legal
+    kind: structural_gap
+    severity: high
+    when: "sector == 'agrifood' and has_food_cert == False"
+    title: { fr: "Certification sanitaire manquante", ar: "شهادة صحية مفقودة" }
+    explanation:
+      fr: "Dans l'agroalimentaire, l'absence de certification sanitaire bloque toute commercialisation légale."
+      ar: "في الصناعات الغذائية، غياب الشهادة الصحية يمنع أي تسويق قانوني."
+    evidence_facts: [sector, has_food_cert]
+
+  - id: solo_founder_scaling
+    domain: organisational
+    dimension: team_org
+    kind: structural_gap
+    severity: medium
+    when: "get('cofounders', 0) == 0 and product >= 3"
+    title: { fr: "Fondateur seul face à la montée en charge", ar: "مؤسس وحيد أمام التوسع" }
+    explanation:
+      fr: "Produit avancé mais aucune équipe co-fondatrice : risque organisationnel pour passer à l'échelle."
+      ar: "منتج متقدم دون فريق مؤسس مشارك: خطر تنظيمي للتوسع."
+    evidence_facts: [cofounders, team_size]
+
+  - id: insufficient_data
+    domain: market
+    dimension: market
+    kind: missing_information
+    severity: low
+    when: "get('customer_interviews', None) == None and problem_statement == True"
+    title: { fr: "Données de validation insuffisantes", ar: "بيانات تأكيد غير كافية" }
+    explanation:
+      fr: "Trop peu d'informations sur la validation client pour conclure — complétez le diagnostic."
+      ar: "معلومات قليلة جدًا حول تأكيد العميل للاستنتاج — أكمل التشخيص."
+    evidence_facts: [customer_interviews]
+
+severity_weights:
+  high: 3.0
+  medium: 2.0
+  low: 1.0

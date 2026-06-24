@@ -1,0 +1,443 @@
+# Adaptive intake question bank.
+# Each question:
+#   id        unique id
+#   fact      the profile.facts key it sets
+#   dimension which maturity dimension it informs
+#   type      single_choice | multi_choice | scale_1_5 | number | bool | text
+#   phase     ordering bucket (1=basics .. 5=team); lower asked first
+#   weight    tie-break priority within a phase (higher first)
+#   ask_if    optional boolean expression over current facts (simpleeval-evaluated)
+#   text/help bilingual {fr, ar}
+#   options   for choice types: value + bilingual label
+
+questions:
+  # ---- Phase 1: basics (always asked) ----
+  - id: q_sector
+    fact: sector
+    dimension: market
+    type: single_choice
+    phase: 1
+    weight: 100
+    text:
+      fr: "Dans quel secteur évolue votre projet ?"
+      ar: "في أي قطاع يعمل مشروعك؟"
+    options:
+      - { value: agrifood, label: { fr: "Agroalimentaire", ar: "الصناعات الغذائية" } }
+      - { value: saas, label: { fr: "Logiciel / SaaS", ar: "البرمجيات / SaaS" } }
+      - { value: ecommerce, label: { fr: "E-commerce / Commerce", ar: "التجارة الإلكترونية" } }
+      - { value: services, label: { fr: "Services", ar: "الخدمات" } }
+      - { value: industry, label: { fr: "Industrie / Artisanat", ar: "الصناعة / الحرف" } }
+      - { value: other, label: { fr: "Autre", ar: "أخرى" } }
+
+  - id: q_description
+    fact: project_description
+    dimension: market
+    type: text
+    phase: 1
+    weight: 98
+    text:
+      fr: "Décrivez votre projet en quelques phrases (problème, solution, clients visés)."
+      ar: "صف مشروعك في بضع جمل (المشكلة، الحل، العملاء المستهدفون)."
+    help:
+      fr: "Cette description permet à l'IA de générer des questions spécifiques à votre projet."
+      ar: "يتيح هذا الوصف للذكاء الاصطناعي توليد أسئلة خاصة بمشروعك."
+
+  - id: q_problem
+    fact: problem_statement
+    dimension: market
+    type: bool
+    phase: 1
+    weight: 95
+    text:
+      fr: "Avez-vous formulé clairement le problème que votre projet résout ?"
+      ar: "هل قمت بصياغة المشكلة التي يحلها مشروعك بوضوح؟"
+
+  - id: q_self_stage
+    fact: self_stage
+    dimension: market
+    type: single_choice
+    phase: 1
+    weight: 90
+    text:
+      fr: "Selon vous, à quelle étape de maturité se trouve votre projet ?"
+      ar: "في رأيك، في أي مرحلة نضج يوجد مشروعك؟"
+    help:
+      fr: "Votre auto-évaluation — le système la comparera à son diagnostic."
+      ar: "تقييمك الذاتي — سيقارنه النظام بتشخيصه."
+    options:
+      - { value: "1", label: { fr: "1 · Idéation", ar: "1 · الفكرة" } }
+      - { value: "2", label: { fr: "2 · Validation marché", ar: "2 · تأكيد السوق" } }
+      - { value: "3", label: { fr: "3 · Structuration", ar: "3 · الهيكلة" } }
+      - { value: "4", label: { fr: "4 · Levée de fonds", ar: "4 · جمع التمويل" } }
+      - { value: "5", label: { fr: "5 · Préparation lancement", ar: "5 · التحضير للإطلاق" } }
+      - { value: "6", label: { fr: "6 · Croissance", ar: "6 · النمو" } }
+
+  # ---- Phase 2: market validation ----
+  - id: q_customer_interviews
+    fact: customer_interviews
+    dimension: market
+    type: number
+    phase: 2
+    weight: 80
+    text:
+      fr: "Combien d'entretiens clients / utilisateurs avez-vous menés ?"
+      ar: "كم عدد المقابلات التي أجريتها مع العملاء / المستخدمين؟"
+
+  - id: q_target_segment
+    fact: target_segment_defined
+    dimension: market
+    type: bool
+    phase: 2
+    weight: 75
+    text:
+      fr: "Avez-vous défini précisément votre segment de clientèle cible ?"
+      ar: "هل حددت شريحة عملائك المستهدفة بدقة؟"
+
+  - id: q_claims_traction
+    fact: claims_traction
+    dimension: market
+    type: bool
+    phase: 2
+    weight: 70
+    text:
+      fr: "Affirmez-vous avoir une traction commerciale (clients, ventes, usage) ?"
+      ar: "هل تدّعي وجود جذب تجاري (عملاء، مبيعات، استخدام)؟"
+
+  # branch: only if the founder claims traction -> probe for evidence
+  - id: q_traction_evidence
+    fact: traction_evidence
+    dimension: market
+    type: multi_choice
+    phase: 2
+    weight: 68
+    ask_if: "claims_traction == True"
+    text:
+      fr: "Quelles preuves de traction pouvez-vous documenter ?"
+      ar: "ما هي أدلة الجذب التي يمكنك توثيقها؟"
+    options:
+      - { value: paying_customers, label: { fr: "Clients payants", ar: "عملاء يدفعون" } }
+      - { value: letters_of_intent, label: { fr: "Lettres d'intention", ar: "رسائل نوايا" } }
+      - { value: waitlist, label: { fr: "Liste d'attente", ar: "قائمة انتظار" } }
+      - { value: usage_metrics, label: { fr: "Métriques d'usage", ar: "مقاييس الاستخدام" } }
+      - { value: none, label: { fr: "Aucune preuve formelle", ar: "لا دليل رسمي" } }
+
+  # ---- Phase 3: product ----
+  - id: q_mvp_status
+    fact: mvp_status
+    dimension: product
+    type: single_choice
+    phase: 3
+    weight: 65
+    text:
+      fr: "Où en êtes-vous sur le produit / service ?"
+      ar: "ما هو وضع منتجك / خدمتك؟"
+    options:
+      - { value: none, label: { fr: "Aucun produit encore", ar: "لا يوجد منتج بعد" } }
+      - { value: prototype, label: { fr: "Prototype / maquette", ar: "نموذج أولي" } }
+      - { value: mvp, label: { fr: "MVP fonctionnel", ar: "منتج أولي قابل للاستخدام" } }
+      - { value: launched_pilot, label: { fr: "Lancé / pilote en cours", ar: "تم الإطلاق / تجربة جارية" } }
+      - { value: scaling, label: { fr: "En production à l'échelle", ar: "في الإنتاج على نطاق واسع" } }
+
+  # branch: agri-food specific regulatory probe
+  - id: q_food_cert
+    fact: has_food_cert
+    dimension: finance_legal
+    type: bool
+    phase: 3
+    weight: 60
+    ask_if: "sector == 'agrifood'"
+    text:
+      fr: "Disposez-vous des certifications sanitaires/alimentaires requises (ex. agrément ONSSA/DHMPE) ?"
+      ar: "هل تمتلك الشهادات الصحية / الغذائية المطلوبة؟"
+    help:
+      fr: "Obligatoire pour commercialiser dans l'agroalimentaire en Tunisie."
+      ar: "إلزامية للتسويق في قطاع الصناعات الغذائية في تونس."
+
+  # branch: count of paying customers (only if traction is claimed)
+  - id: q_paying_customers
+    fact: paying_customers
+    dimension: market
+    type: number
+    phase: 2
+    weight: 66
+    ask_if: "claims_traction == True"
+    text:
+      fr: "Combien de clients payants avez-vous actuellement ?"
+      ar: "كم عدد العملاء الذين يدفعون لديك حاليًا؟"
+
+  # branch: SaaS / recurring revenue probe
+  - id: q_mrr
+    fact: monthly_revenue
+    dimension: business_model
+    type: number
+    phase: 4
+    weight: 55
+    ask_if: "sector in ['saas', 'ecommerce'] or claims_traction == True"
+    text:
+      fr: "Quel est votre revenu mensuel récurrent approximatif (TND) ?"
+      ar: "ما هو دخلك الشهري المتكرر التقريبي (دينار)؟"
+
+  # ---- Phase 4: business model & finance ----
+  - id: q_business_model
+    fact: business_model_defined
+    dimension: business_model
+    type: bool
+    phase: 4
+    weight: 58
+    text:
+      fr: "Votre modèle économique (comment vous gagnez de l'argent) est-il défini ?"
+      ar: "هل نموذج عملك (كيف تكسب المال) محدد؟"
+
+  - id: q_pricing
+    fact: pricing_defined
+    dimension: business_model
+    type: bool
+    phase: 4
+    weight: 52
+    text:
+      fr: "Avez-vous fixé une stratégie de prix ?"
+      ar: "هل حددت استراتيجية تسعير؟"
+
+  - id: q_legal_status
+    fact: legal_status
+    dimension: finance_legal
+    type: single_choice
+    phase: 4
+    weight: 50
+    text:
+      fr: "Quel est le statut juridique de votre entreprise ?"
+      ar: "ما هو الوضع القانوني لمشروعك؟"
+    options:
+      - { value: none, label: { fr: "Aucune structure", ar: "لا يوجد كيان" } }
+      - { value: in_progress, label: { fr: "Création en cours", ar: "قيد التأسيس" } }
+      - { value: registered, label: { fr: "Entreprise enregistrée", ar: "مؤسسة مسجلة" } }
+
+  - id: q_seeking_funding
+    fact: seeking_funding
+    dimension: finance_legal
+    type: bool
+    phase: 4
+    weight: 48
+    text:
+      fr: "Recherchez-vous actuellement un financement ?"
+      ar: "هل تبحث حاليًا عن تمويل؟"
+
+  # branch: only probe financials/deck if seeking funding
+  - id: q_financials
+    fact: has_financials
+    dimension: finance_legal
+    type: bool
+    phase: 4
+    weight: 46
+    ask_if: "seeking_funding == True"
+    text:
+      fr: "Disposez-vous de projections financières documentées ?"
+      ar: "هل لديك توقعات مالية موثقة؟"
+
+  - id: q_pitch_deck
+    fact: has_pitch_deck
+    dimension: finance_legal
+    type: bool
+    phase: 4
+    weight: 44
+    ask_if: "seeking_funding == True"
+    text:
+      fr: "Avez-vous un pitch deck prêt pour les investisseurs ?"
+      ar: "هل لديك عرض تقديمي جاهز للمستثمرين؟"
+
+  - id: q_gtm_plan
+    fact: gtm_plan
+    dimension: business_model
+    type: bool
+    phase: 4
+    weight: 42
+    text:
+      fr: "Avez-vous un plan de mise sur le marché (go-to-market) ?"
+      ar: "هل لديك خطة لطرح المنتج في السوق؟"
+
+  # ---- Phase 5: team & organisation ----
+  - id: q_cofounders
+    fact: cofounders
+    dimension: team_org
+    type: number
+    phase: 5
+    weight: 40
+    text:
+      fr: "Combien de co-fondateurs (hors vous-même) ?"
+      ar: "كم عدد المؤسسين المشاركين (باستثناءك)؟"
+
+  - id: q_team_size
+    fact: team_size
+    dimension: team_org
+    type: number
+    phase: 5
+    weight: 38
+    text:
+      fr: "Quelle est la taille totale de votre équipe (personnes impliquées) ?"
+      ar: "ما هو الحجم الإجمالي لفريقك (الأشخاص المعنيون)؟"
+
+  - id: q_revenue_growing
+    fact: revenue_growing
+    dimension: market
+    type: bool
+    phase: 5
+    weight: 36
+    ask_if: "monthly_revenue > 0"
+    text:
+      fr: "Votre chiffre d'affaires est-il en croissance mois après mois ?"
+      ar: "هل تنمو إيراداتك شهرًا بعد شهر؟"
+
+  # ---- Phase 6: multi-dimensional scoring signals (Feature 2) ----
+  - id: q_market_size
+    fact: market_size
+    dimension: market
+    type: single_choice
+    phase: 6
+    weight: 30
+    text:
+      fr: "Quelle est la taille du marché adressable que vous visez ?"
+      ar: "ما هو حجم السوق القابل للاستهداف الذي تستهدفه؟"
+    options:
+      - { value: limited, label: { fr: "Limité / niche locale", ar: "محدود / متخصص محلي" } }
+      - { value: moderate, label: { fr: "Modéré (national)", ar: "متوسط (وطني)" } }
+      - { value: large, label: { fr: "Large (régional / international)", ar: "واسع (إقليمي / دولي)" } }
+
+  - id: q_competition
+    fact: competition_level
+    dimension: market
+    type: single_choice
+    phase: 6
+    weight: 29
+    text:
+      fr: "Quel est le niveau de concurrence sur votre marché ?"
+      ar: "ما هو مستوى المنافسة في سوقك؟"
+    options:
+      - { value: high, label: { fr: "Forte", ar: "قوية" } }
+      - { value: moderate, label: { fr: "Modérée", ar: "متوسطة" } }
+      - { value: low, label: { fr: "Faible / marché peu servi", ar: "ضعيفة / سوق غير مخدوم" } }
+
+  - id: q_value_prop
+    fact: value_prop_clarity
+    dimension: business_model
+    type: single_choice
+    phase: 6
+    weight: 28
+    text:
+      fr: "Votre proposition de valeur est-elle clairement formulée et différenciée ?"
+      ar: "هل عرض القيمة لديك واضح ومتميّز؟"
+    options:
+      - { value: low, label: { fr: "Floue / générique", ar: "غامض / عام" } }
+      - { value: moderate, label: { fr: "Assez claire", ar: "واضح نسبيًا" } }
+      - { value: high, label: { fr: "Très claire et différenciée", ar: "واضح ومتميّز جدًا" } }
+
+  - id: q_innovation_novelty
+    fact: innovation_novelty
+    dimension: product
+    type: single_choice
+    phase: 6
+    weight: 27
+    text:
+      fr: "Quel est le degré de nouveauté de votre solution ?"
+      ar: "ما هي درجة حداثة الحل الذي تقدمه؟"
+    options:
+      - { value: none, label: { fr: "Aucune (copie d'existant)", ar: "لا شيء (نسخة من موجود)" } }
+      - { value: incremental, label: { fr: "Amélioration incrémentale", ar: "تحسين تدريجي" } }
+      - { value: local_first, label: { fr: "Première en Tunisie", ar: "الأولى في تونس" } }
+      - { value: breakthrough, label: { fr: "Rupture / inédit", ar: "اختراق / غير مسبوق" } }
+
+  - id: q_tech_intensity
+    fact: tech_intensity
+    dimension: product
+    type: single_choice
+    phase: 6
+    weight: 26
+    text:
+      fr: "Quelle est l'intensité technologique de votre solution ?"
+      ar: "ما هي الكثافة التكنولوجية لحلك؟"
+    options:
+      - { value: none, label: { fr: "Aucune", ar: "لا شيء" } }
+      - { value: low, label: { fr: "Faible", ar: "ضعيفة" } }
+      - { value: moderate, label: { fr: "Modérée", ar: "متوسطة" } }
+      - { value: high, label: { fr: "Élevée (IA, IoT, deep tech...)", ar: "عالية (ذكاء اصطناعي، إنترنت الأشياء...)" } }
+
+  - id: q_barrier
+    fact: barrier_to_entry
+    dimension: market
+    type: single_choice
+    phase: 6
+    weight: 25
+    text:
+      fr: "Quelle barrière à l'entrée protège votre projet d'un nouveau concurrent ?"
+      ar: "ما هو حاجز الدخول الذي يحمي مشروعك من منافس جديد؟"
+    options:
+      - { value: low, label: { fr: "Faible (facilement copiable)", ar: "ضعيف (سهل النسخ)" } }
+      - { value: moderate, label: { fr: "Modérée", ar: "متوسط" } }
+      - { value: high, label: { fr: "Forte (brevet, réseau, données...)", ar: "قوي (براءة، شبكة، بيانات...)" } }
+
+  - id: q_manual_dependency
+    fact: manual_dependency
+    dimension: business_model
+    type: single_choice
+    phase: 6
+    weight: 24
+    text:
+      fr: "Votre croissance dépend-elle d'un accompagnement manuel intensif ?"
+      ar: "هل يعتمد نموّك على مرافقة يدوية مكثفة؟"
+    options:
+      - { value: high, label: { fr: "Oui, fortement", ar: "نعم، بشدة" } }
+      - { value: moderate, label: { fr: "En partie", ar: "جزئيًا" } }
+      - { value: low, label: { fr: "Non, largement automatisable", ar: "لا، قابل للأتمتة إلى حد كبير" } }
+
+  - id: q_geographic
+    fact: geographic_potential
+    dimension: market
+    type: single_choice
+    phase: 6
+    weight: 23
+    text:
+      fr: "Quel est le potentiel géographique de déploiement ?"
+      ar: "ما هي إمكانية الانتشار الجغرافي؟"
+    options:
+      - { value: local, label: { fr: "Local", ar: "محلي" } }
+      - { value: national, label: { fr: "National", ar: "وطني" } }
+      - { value: regional, label: { fr: "Régional (MENA)", ar: "إقليمي (مينا)" } }
+      - { value: international, label: { fr: "International", ar: "دولي" } }
+
+  - id: q_env_impact
+    fact: env_impact
+    dimension: business_model
+    type: single_choice
+    phase: 6
+    weight: 22
+    text:
+      fr: "Quel est l'impact environnemental de votre projet ?"
+      ar: "ما هو الأثر البيئي لمشروعك؟"
+    options:
+      - { value: negative, label: { fr: "Plutôt négatif", ar: "سلبي نوعًا ما" } }
+      - { value: neutral, label: { fr: "Neutre", ar: "محايد" } }
+      - { value: positive, label: { fr: "Positif (bénéfice écologique)", ar: "إيجابي (فائدة بيئية)" } }
+
+  - id: q_circular
+    fact: circular_economy
+    dimension: business_model
+    type: bool
+    phase: 6
+    weight: 21
+    text:
+      fr: "Intégrez-vous des pratiques d'économie circulaire ou d'efficacité des ressources ?"
+      ar: "هل تدمج ممارسات الاقتصاد الدائري أو كفاءة الموارد؟"
+
+  - id: q_sdg
+    fact: sdg_alignment
+    dimension: business_model
+    type: bool
+    phase: 6
+    weight: 20
+    text:
+      fr: "Votre projet s'aligne-t-il explicitement sur des Objectifs de Développement Durable (ODD) ?"
+      ar: "هل يتماشى مشروعك صراحةً مع أهداف التنمية المستدامة؟"
+
+# Question budget: stop after this many answered questions even if more remain.
+# Set high enough that rich profiles still reach the scoring signals (phase 6); simple
+# profiles stop far earlier because their conditional questions never become eligible.
+max_questions: 32

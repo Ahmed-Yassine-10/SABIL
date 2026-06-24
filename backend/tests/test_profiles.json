@@ -1,0 +1,121 @@
+{
+  "_doc": "Labelled synthetic profiles for evaluating the deterministic classifier. `facts` are pre-filled intake answers; `gold_stage` is the human-assigned maturity stage. `variance_group` marks near-identical profiles used for scoring-consistency. `expected_gap` marks perception/reality cases.",
+  "profiles": [
+    {
+      "id": "p01_pure_idea",
+      "name": "Idée pure, aucune validation",
+      "facts": { "sector": "services", "problem_statement": true, "self_stage": "1", "customer_interviews": 0, "target_segment_defined": false, "mvp_status": "none", "business_model_defined": false, "legal_status": "none", "cofounders": 0 },
+      "gold_stage": 1
+    },
+    {
+      "id": "p02_validation",
+      "name": "Validation marché en cours",
+      "facts": { "sector": "saas", "problem_statement": true, "self_stage": "2", "customer_interviews": 12, "target_segment_defined": true, "mvp_status": "mvp", "business_model_defined": false, "legal_status": "none", "cofounders": 1 },
+      "gold_stage": 2,
+      "variance_group": "g_validation"
+    },
+    {
+      "id": "p02b_validation_clone",
+      "name": "Validation marché (quasi-identique)",
+      "facts": { "sector": "saas", "problem_statement": true, "self_stage": "2", "customer_interviews": 13, "target_segment_defined": true, "mvp_status": "mvp", "business_model_defined": false, "legal_status": "none", "cofounders": 1 },
+      "gold_stage": 2,
+      "variance_group": "g_validation"
+    },
+    {
+      "id": "p03_structuration",
+      "name": "Structuration",
+      "facts": { "sector": "ecommerce", "problem_statement": true, "self_stage": "3", "customer_interviews": 15, "target_segment_defined": true, "mvp_status": "mvp", "business_model_defined": true, "pricing_defined": true, "legal_status": "registered", "cofounders": 1, "team_size": 3, "seeking_funding": false },
+      "gold_stage": 3
+    },
+    {
+      "id": "p04_fundraising",
+      "name": "Levée de fonds",
+      "facts": { "sector": "saas", "problem_statement": true, "self_stage": "4", "customer_interviews": 20, "target_segment_defined": true, "mvp_status": "mvp", "business_model_defined": true, "pricing_defined": true, "legal_status": "registered", "has_financials": true, "has_pitch_deck": true, "seeking_funding": true, "cofounders": 1, "team_size": 2 },
+      "gold_stage": 4,
+      "variance_group": "g_fundraising"
+    },
+    {
+      "id": "p04b_fundraising_clone",
+      "name": "Levée de fonds (quasi-identique)",
+      "facts": { "sector": "saas", "problem_statement": true, "self_stage": "4", "customer_interviews": 22, "target_segment_defined": true, "mvp_status": "mvp", "business_model_defined": true, "pricing_defined": true, "legal_status": "registered", "has_financials": true, "has_pitch_deck": true, "seeking_funding": true, "cofounders": 1, "team_size": 2 },
+      "gold_stage": 4,
+      "variance_group": "g_fundraising"
+    },
+    {
+      "id": "p05_launch",
+      "name": "Préparation lancement",
+      "facts": { "sector": "ecommerce", "problem_statement": true, "self_stage": "5", "customer_interviews": 18, "target_segment_defined": true, "mvp_status": "launched_pilot", "business_model_defined": true, "pricing_defined": true, "monthly_revenue": 0, "legal_status": "registered", "has_financials": true, "has_pitch_deck": true, "seeking_funding": true, "cofounders": 2, "team_size": 3 },
+      "gold_stage": 5
+    },
+    {
+      "id": "p06_growth",
+      "name": "Croissance",
+      "facts": { "sector": "saas", "problem_statement": true, "self_stage": "6", "customer_interviews": 40, "target_segment_defined": true, "claims_traction": true, "traction_evidence": ["paying_customers", "usage_metrics"], "paying_customers": 50, "revenue_growing": true, "monthly_revenue": 8000, "mvp_status": "scaling", "business_model_defined": true, "pricing_defined": true, "legal_status": "registered", "has_financials": true, "has_pitch_deck": true, "seeking_funding": true, "cofounders": 2, "team_size": 6, "market_size": "large", "competition_level": "low", "value_prop_clarity": "high", "innovation_novelty": "local_first", "tech_intensity": "high", "barrier_to_entry": "high", "manual_dependency": "low", "geographic_potential": "international", "env_impact": "neutral", "circular_economy": false, "sdg_alignment": false },
+      "gold_stage": 6
+    },
+    {
+      "id": "p07_overconfident_persona",
+      "name": "« Prêt pour la levée » sans structure (persona mémorable)",
+      "facts": { "sector": "services", "problem_statement": true, "self_stage": "4", "customer_interviews": 2, "target_segment_defined": false, "mvp_status": "prototype", "business_model_defined": false, "legal_status": "none", "seeking_funding": true, "has_financials": false, "cofounders": 0, "claims_traction": true, "traction_evidence": ["none"], "market_size": "limited", "competition_level": "high", "value_prop_clarity": "low", "innovation_novelty": "breakthrough", "tech_intensity": "none", "barrier_to_entry": "low", "manual_dependency": "high", "geographic_potential": "international", "env_impact": "positive", "circular_economy": false, "sdg_alignment": false },
+      "gold_stage": 1,
+      "expected_gap": { "direction": "overestimation", "min_delta": 2, "must_flag_dimensions": ["market", "finance_legal"] }
+    },
+    {
+      "id": "p08_underconfident",
+      "name": "Sous-estime sa maturité",
+      "facts": { "sector": "saas", "problem_statement": true, "self_stage": "1", "customer_interviews": 30, "target_segment_defined": true, "mvp_status": "mvp", "business_model_defined": false, "legal_status": "none", "cofounders": 1 },
+      "gold_stage": 2,
+      "expected_gap": { "direction": "underestimation" }
+    },
+    {
+      "id": "p09_lopsided",
+      "name": "Produit avancé, marché non validé",
+      "facts": { "sector": "industry", "problem_statement": true, "self_stage": "2", "customer_interviews": 0, "target_segment_defined": false, "mvp_status": "launched_pilot", "business_model_defined": false, "legal_status": "none", "cofounders": 0 },
+      "gold_stage": 1,
+      "expected_gap": { "direction": "overestimation", "must_flag_dimensions": ["market"] }
+    },
+    {
+      "id": "p10_agrifood_nocert",
+      "name": "Agroalimentaire sans certification",
+      "facts": { "sector": "agrifood", "problem_statement": true, "self_stage": "2", "customer_interviews": 8, "target_segment_defined": true, "mvp_status": "prototype", "business_model_defined": false, "legal_status": "in_progress", "has_food_cert": false, "cofounders": 1 },
+      "gold_stage": 2,
+      "expect_blocker": "missing_food_cert"
+    },
+    {
+      "id": "p11_structuration_b",
+      "name": "Structuration (variante)",
+      "facts": { "sector": "services", "problem_statement": true, "self_stage": "3", "customer_interviews": 10, "target_segment_defined": true, "mvp_status": "mvp", "business_model_defined": true, "pricing_defined": true, "legal_status": "registered", "cofounders": 1, "team_size": 4, "seeking_funding": false },
+      "gold_stage": 3
+    },
+    {
+      "id": "p12_fundraising_b",
+      "name": "Levée de fonds (sans deck complet)",
+      "facts": { "sector": "ecommerce", "problem_statement": true, "self_stage": "4", "customer_interviews": 16, "target_segment_defined": true, "mvp_status": "mvp", "business_model_defined": true, "pricing_defined": true, "legal_status": "registered", "has_financials": true, "has_pitch_deck": false, "seeking_funding": true, "cofounders": 1, "team_size": 2 },
+      "gold_stage": 4
+    },
+    {
+      "id": "p13_idea_min",
+      "name": "Idée formulée seulement",
+      "facts": { "sector": "other", "problem_statement": true, "self_stage": "1", "mvp_status": "none", "business_model_defined": false, "legal_status": "none", "cofounders": 0 },
+      "gold_stage": 1
+    },
+    {
+      "id": "p14_launch_b",
+      "name": "Préparation lancement (variante)",
+      "facts": { "sector": "saas", "problem_statement": true, "self_stage": "5", "customer_interviews": 25, "target_segment_defined": true, "mvp_status": "scaling", "business_model_defined": true, "pricing_defined": true, "monthly_revenue": 0, "legal_status": "registered", "has_financials": true, "has_pitch_deck": true, "seeking_funding": true, "cofounders": 2, "team_size": 4 },
+      "gold_stage": 5
+    },
+    {
+      "id": "p15_growth_b",
+      "name": "Croissance (variante)",
+      "facts": { "sector": "ecommerce", "problem_statement": true, "self_stage": "6", "customer_interviews": 35, "target_segment_defined": true, "claims_traction": true, "traction_evidence": ["paying_customers"], "paying_customers": 15, "revenue_growing": true, "monthly_revenue": 4000, "mvp_status": "launched_pilot", "business_model_defined": true, "pricing_defined": true, "legal_status": "registered", "has_financials": true, "has_pitch_deck": true, "seeking_funding": true, "cofounders": 3, "team_size": 5 },
+      "gold_stage": 6
+    },
+    {
+      "id": "p16_saas_weak_traction",
+      "name": "SaaS revendiquant traction faible",
+      "facts": { "sector": "saas", "problem_statement": true, "self_stage": "3", "claims_traction": true, "traction_evidence": ["waitlist"], "paying_customers": 0, "customer_interviews": 6, "target_segment_defined": true, "mvp_status": "mvp", "business_model_defined": false, "monthly_revenue": 0, "legal_status": "none", "cofounders": 1 },
+      "gold_stage": 2
+    }
+  ]
+}

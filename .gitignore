@@ -1,0 +1,41 @@
+# ---- Secrets / environment (NEVER commit) ----
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# ---- Python ----
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Databases / local data ----
+*.db
+*.sqlite
+*.sqlite3
+backend/ains.db
+
+# ---- Node / frontend ----
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+*.local
+
+# ---- Vercel ----
+.vercel/
+
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+*.log
+
+# ---- Misc temp ----
+*.tmp

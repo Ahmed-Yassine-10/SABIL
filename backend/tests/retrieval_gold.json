@@ -1,0 +1,53 @@
+{
+  "description": "Hand-labelled gold relevance judgments for Feature 3 retrieval (secret sauce #3, Precision@3). Each query mirrors a real diagnostic situation; `relevant` lists resource ids a domain expert would judge appropriate (a superset of the top-3 so precision is a genuine measure, not a tautology of the ranker's own join keys).",
+  "queries": [
+    {
+      "id": "agrifood_food_cert",
+      "note": "Agri-food venture structuring, needs sanitary certification.",
+      "query": {"stage": 3, "blocker_ids": ["missing_food_cert"], "weak_dimensions": ["finance_legal", "product"], "sector": "agrifood"},
+      "relevant": ["onssa-agrement-sanitaire", "innorpi-normes-standards", "apia-agriculture-investment", "startup-act-label"]
+    },
+    {
+      "id": "tech_fundraising",
+      "note": "Tech/SaaS startup raising a seed round, financials incomplete.",
+      "query": {"stage": 4, "blocker_ids": ["missing_financials"], "weak_dimensions": ["finance_legal", "business_model"], "sector": "saas"},
+      "relevant": ["216-capital-vc", "africinvest-private-equity", "impact-partner-vc", "carthage-business-angels", "atic-vc-association", "biat-startup-programs", "smart-capital-startup-tunisia"]
+    },
+    {
+      "id": "market_validation",
+      "note": "Early venture, product ahead of demand validation.",
+      "query": {"stage": 2, "blocker_ids": ["no_market_validation"], "weak_dimensions": ["market"], "sector": null},
+      "relevant": ["undp-acceleration-programs", "mashrou3i-unido", "giz-entrepreneurship-support", "innovi-eu4innovation", "business-plan-guide-apii", "smart-capital-startup-tunisia", "wiki-startup-incubateur", "intilaq-incubateur"]
+    },
+    {
+      "id": "legal_structure",
+      "note": "Generating revenue / seeking funding without a legal entity.",
+      "query": {"stage": 3, "blocker_ids": ["no_legal_structure"], "weak_dimensions": ["finance_legal"], "sector": null},
+      "relevant": ["apii-startup-guichet-unique", "tia-investment-authority", "innorpi-marques-brevets"]
+    },
+    {
+      "id": "solo_founder",
+      "note": "Solo founder trying to scale, needs team / network.",
+      "query": {"stage": 4, "blocker_ids": ["solo_founder_scaling"], "weak_dimensions": ["team_org"], "sector": null},
+      "relevant": ["reseau-entreprendre-tunisie", "carthage-business-angels", "flat6labs-tunis", "ebrd-advice-for-small-businesses", "conect-business-network", "elgazala-technopole"]
+    },
+    {
+      "id": "no_business_model",
+      "note": "Idea-stage, business model not defined.",
+      "query": {"stage": 2, "blocker_ids": ["no_business_model"], "weak_dimensions": ["business_model"], "sector": null},
+      "relevant": ["startup-act-label", "business-plan-guide-apii", "souk-attanmia", "smart-capital-startup-tunisia", "mashrou3i-unido", "giz-entrepreneurship-support", "innovi-eu4innovation"]
+    },
+    {
+      "id": "growth_export",
+      "note": "Growth-stage firm expanding to export markets.",
+      "query": {"stage": 6, "blocker_ids": [], "weak_dimensions": ["market", "business_model"], "sector": "export"},
+      "relevant": ["cepex-export-promotion", "fipa-tunisia", "conect-business-network", "ebrd-advice-for-small-businesses", "ifc-sme-advisory"]
+    },
+    {
+      "id": "microfinance_regional",
+      "note": "Small regional agri/handicraft project needing microfinance.",
+      "query": {"stage": 1, "blocker_ids": [], "weak_dimensions": ["finance_legal"], "sector": "handicraft"},
+      "relevant": ["enda-tamweel-microfinance", "bts-microcredit", "mashrou3i-unido", "anpe-accompagnement"]
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+# Feature 2 — Explainable Multi-Dimensional Scoring model.
+#
+# Five composite scores, each 0..100. A composite decomposes into weighted SUB-SCORES,
+# and each sub-score into weighted CRITERIA. Every criterion maps to collected facts so its
+# contribution is fully traceable.
+#
+# Criterion grading (fraction 0..1):
+#   levels:     ordinal string fact -> fraction (e.g. {low: 0.2, high: 1.0})
+#   thresholds: numeric fact -> highest fraction whose threshold <= value
+#   when:       boolean expression -> 1.0 if true else 0.0
+# A criterion whose evidence facts are all missing is EXCLUDED (it lowers confidence rather
+# than silently scoring 0).
+#
+# Aggregation is NOT a plain average. composite = alpha * weighted_mean(subscores)
+#   + (1 - alpha) * min(fundamental subscores). A weak fundamental sub-score therefore drags
+# the composite down instead of being masked by strong scores elsewhere.
+
+aggregation:
+  alpha: 0.65
+  weak_below: 40
+  strong_above: 70
+
+composites:
+  # ---------------------------------------------------------------- MARKET
+  - key: market
+    label: { fr: "Score Marché", ar: "درجة السوق" }
+    fundamental: true
+    subscores:
+      - key: market_share
+        label: { fr: "Part de marché", ar: "حصة السوق" }
+        weight: 0.34
+        fundamental: true
+        improvement:
+          fr: "Précisez la taille du marché adressable et analysez la concurrence pour étayer votre part de marché potentielle."
+          ar: "حدّد حجم السوق القابل للاستهداف وحلّل المنافسة لدعم حصتك السوقية المحتملة."
+        criteria:
+          - key: market_size
+            label: { fr: "Taille du marché adressable", ar: "حجم السوق" }
+            fact: market_size
+            levels: { limited: 0.3, moderate: 0.65, large: 1.0 }
+            weight: 0.6
+            evidence: [market_size]
+          - key: competition
+            label: { fr: "Intensité concurrentielle", ar: "شدة المنافسة" }
+            fact: competition_level
+            levels: { high: 0.3, moderate: 0.6, low: 1.0 }
+            weight: 0.4
+            evidence: [competition_level]
+      - key: customer_validation
+        label: { fr: "Validation client", ar: "تأكيد العميل" }
+        weight: 0.4
+        fundamental: true
+        improvement:
+          fr: "Menez davantage d'entretiens clients et documentez des preuves concrètes (clients payants, lettres d'intention)."
+          ar: "أجرِ المزيد من مقابلات العملاء ووثّق أدلة ملموسة (عملاء يدفعون، رسائل نوايا)."
+        criteria:
+          - key: interviews
+            label: { fr: "Entretiens clients menés", ar: "المقابلات المنجزة" }
+            fact: customer_interviews
+            thresholds: [[0, 0.0], [5, 0.4], [10, 0.7], [20, 1.0]]
+            weight: 0.4
+            evidence: [customer_interviews]
+          - key: paying
+            label: { fr: "Clients payants", ar: "عملاء يدفعون" }
+            fact: paying_customers
+            thresholds: [[0, 0.0], [1, 0.6], [10, 1.0]]
+            weight: 0.4
+            evidence: [paying_customers]
+          - key: evidence_documented
+            label: { fr: "Preuves de traction documentées", ar: "أدلة جذب موثقة" }
+            when: "len(get('traction_evidence', [])) >= 1 and 'none' not in get('traction_evidence', ['none'])"
+            weight: 0.2
+            evidence: [traction_evidence]
+      - key: revenue_model
+        label: { fr: "Modèle de revenu", ar: "نموذج الإيرادات" }
+        weight: 0.26
+        improvement:
+          fr: "Clarifiez votre modèle de revenu et votre stratégie de prix, puis validez-les par un premier chiffre d'affaires."
+          ar: "وضّح نموذج إيراداتك واستراتيجية التسعير ثم تحقّق منهما بأول إيراد."
+        criteria:
+          - key: model_defined
+            label: { fr: "Modèle économique défini", ar: "نموذج عمل محدد" }
+            when: "business_model_defined == True"
+            weight: 0.4
+            evidence: [business_model_defined]
+          - key: pricing
+            label: { fr: "Stratégie de prix", ar: "استراتيجية تسعير" }
+            when: "pricing_defined == True"
+            weight: 0.3
+            evidence: [pricing_defined]
+          - key: revenue
+            label: { fr: "Revenu généré", ar: "إيراد محقق" }
+            fact: monthly_revenue
+            thresholds: [[0, 0.0], [1, 0.7], [1000, 1.0]]
+            weight: 0.3
+            evidence: [monthly_revenue]
+
+  # ------------------------------------------------------- COMMERCIAL OFFER
+  - key: commercial_offer
+    label: { fr: "Score Offre commerciale", ar: "درجة العرض التجاري" }
+    fundamental: false
+    subscores:
+      - key: value_proposition
+        label: { fr: "Proposition de valeur", ar: "عرض القيمة" }
+        weight: 0.4
+        fundamental: true
+        improvement:
+          fr: "Reformulez une proposition de valeur claire, spécifique et différenciée de la concurrence."
+          ar: "أعد صياغة عرض قيمة واضح ومحدد ومتميّز عن المنافسة."
+        criteria:
+          - key: clarity
+            label: { fr: "Clarté et différenciation", ar: "الوضوح والتمايز" }
+            fact: value_prop_clarity
+            levels: { low: 0.2, moderate: 0.6, high: 1.0 }
+            weight: 1.0
+            evidence: [value_prop_clarity]
+      - key: product_maturity
+        label: { fr: "Maturité du produit", ar: "نضج المنتج" }
+        weight: 0.35
+        improvement:
+          fr: "Faites progresser le produit du prototype vers un MVP testé par de vrais utilisateurs."
+          ar: "طوّر المنتج من النموذج الأولي إلى منتج أولي يختبره مستخدمون حقيقيون."
+        criteria:
+          - key: mvp
+            label: { fr: "Stade du produit", ar: "مرحلة المنتج" }
+            fact: mvp_status
+            levels: { none: 0.0, prototype: 0.4, mvp: 0.7, launched_pilot: 0.9, scaling: 1.0 }
+            weight: 1.0
+            evidence: [mvp_status]
+      - key: offer_need_fit
+        label: { fr: "Adéquation offre / besoin", ar: "ملاءمة العرض للحاجة" }
+        weight: 0.25
+        improvement:
+          fr: "Reliez explicitement votre offre à un segment cible précis et fixez un prix cohérent avec sa valeur perçue."
+          ar: "اربط عرضك بشريحة مستهدفة دقيقة وحدّد سعرًا متسقًا مع القيمة المُدركة."
+        criteria:
+          - key: segment
+            label: { fr: "Segment cible défini", ar: "شريحة مستهدفة محددة" }
+            when: "target_segment_defined == True"
+            weight: 0.5
+            evidence: [target_segment_defined]
+          - key: pricing_coherence
+            label: { fr: "Cohérence de prix", ar: "اتساق التسعير" }
+            when: "pricing_defined == True"
+            weight: 0.5
+            evidence: [pricing_defined]
+
+  # ------------------------------------------------------------- INNOVATION
+  - key: innovation
+    label: { fr: "Score Innovation", ar: "درجة الابتكار" }
+    fundamental: false
+    subscores:
+      - key: novelty
+        label: { fr: "Nouveauté locale", ar: "الحداثة المحلية" }
+        weight: 0.4
+        fundamental: true
+        improvement:
+          fr: "Identifiez et documentez ce qui rend votre solution réellement nouvelle sur le marché tunisien."
+          ar: "حدّد ووثّق ما يجعل حلك جديدًا فعلاً في السوق التونسي."
+        criteria:
+          - key: novelty_level
+            label: { fr: "Degré de nouveauté", ar: "درجة الحداثة" }
+            fact: innovation_novelty
+            levels: { none: 0.0, incremental: 0.4, local_first: 0.75, breakthrough: 1.0 }
+            weight: 1.0
+            evidence: [innovation_novelty]
+      - key: tech_intensity
+        label: { fr: "Intensité technologique", ar: "الكثافة التكنولوجية" }
+        weight: 0.35
+        improvement:
+          fr: "Renforcez la composante technologique (automatisation, données, IA) pour accroître la défendabilité."
+          ar: "عزّز المكوّن التكنولوجي (الأتمتة، البيانات، الذكاء الاصطناعي) لزيادة القدرة على الدفاع."
+        criteria:
+          - key: tech_level
+            label: { fr: "Niveau technologique", ar: "المستوى التكنولوجي" }
+            fact: tech_intensity
+            levels: { none: 0.1, low: 0.4, moderate: 0.7, high: 1.0 }
+            weight: 1.0
+            evidence: [tech_intensity]
+      - key: defensibility
+        label: { fr: "Barrière à l'entrée", ar: "حاجز الدخول" }
+        weight: 0.25
+        improvement:
+          fr: "Construisez une barrière à l'entrée (propriété intellectuelle, effet réseau, données propriétaires)."
+          ar: "ابنِ حاجز دخول (ملكية فكرية، أثر شبكي، بيانات خاصة)."
+        criteria:
+          - key: barrier
+            label: { fr: "Solidité de la barrière", ar: "متانة الحاجز" }
+            fact: barrier_to_entry
+            levels: { low: 0.3, moderate: 0.65, high: 1.0 }
+            weight: 1.0
+            evidence: [barrier_to_entry]
+
+  # ------------------------------------------------------------ SCALABILITY
+  - key: scalability
+    label: { fr: "Score Scalabilité", ar: "درجة قابلية التوسع" }
+    fundamental: false
+    subscores:
+      - key: replicability
+        label: { fr: "Réplicabilité", ar: "قابلية التكرار" }
+        weight: 0.45
+        fundamental: true
+        improvement:
+          fr: "Réduisez la dépendance à l'accompagnement manuel : standardisez et automatisez les processus clés."
+          ar: "قلّل الاعتماد على المرافقة اليدوية: وحّد وأتمت العمليات الأساسية."
+        criteria:
+          - key: manual_independence
+            label: { fr: "Indépendance vis-à-vis du manuel", ar: "الاستقلال عن العمل اليدوي" }
+            fact: manual_dependency
+            levels: { high: 0.2, moderate: 0.6, low: 1.0 }
+            weight: 1.0
+            evidence: [manual_dependency]
+      - key: market_reach
+        label: { fr: "Portée géographique", ar: "المدى الجغرافي" }
+        weight: 0.3
+        improvement:
+          fr: "Élaborez un plan de déploiement au-delà du marché local (national, MENA, international)."
+          ar: "ضع خطة انتشار تتجاوز السوق المحلي (وطني، مينا، دولي)."
+        criteria:
+          - key: geo
+            label: { fr: "Potentiel géographique", ar: "الإمكانية الجغرافية" }
+            fact: geographic_potential
+            levels: { local: 0.3, national: 0.6, regional: 0.8, international: 1.0 }
+            weight: 1.0
+            evidence: [geographic_potential]
+      - key: automation
+        label: { fr: "Automatisation / déploiement", ar: "الأتمتة / النشر" }
+        weight: 0.25
+        improvement:
+          fr: "Industrialisez le produit pour absorber la croissance sans coût linéaire."
+          ar: "صنّع المنتج لاستيعاب النمو دون تكلفة خطية."
+        criteria:
+          - key: product_stage
+            label: { fr: "Industrialisation du produit", ar: "تصنيع المنتج" }
+            fact: mvp_status
+            levels: { none: 0.0, prototype: 0.3, mvp: 0.6, launched_pilot: 0.85, scaling: 1.0 }
+            weight: 1.0
+            evidence: [mvp_status]
+
+  # ------------------------------------------------------------------ GREEN
+  - key: green
+    label: { fr: "Score Vert", ar: "الدرجة الخضراء" }
+    fundamental: false
+    subscores:
+      - key: environmental_impact
+        label: { fr: "Impact environnemental", ar: "الأثر البيئي" }
+        weight: 0.45
+        fundamental: true
+        improvement:
+          fr: "Mesurez et réduisez l'empreinte environnementale de votre activité ; visez un impact net positif."
+          ar: "قِس وقلّل البصمة البيئية لنشاطك؛ استهدف أثرًا صافيًا إيجابيًا."
+        criteria:
+          - key: impact
+            label: { fr: "Impact écologique", ar: "الأثر الإيكولوجي" }
+            fact: env_impact
+            levels: { negative: 0.0, neutral: 0.5, positive: 1.0 }
+            weight: 1.0
+            evidence: [env_impact]
+      - key: resource_efficiency
+        label: { fr: "Efficacité des ressources", ar: "كفاءة الموارد" }
+        weight: 0.3
+        improvement:
+          fr: "Adoptez des pratiques d'économie circulaire (réemploi, recyclage, réduction des déchets)."
+          ar: "اعتمد ممارسات الاقتصاد الدائري (إعادة الاستخدام، التدوير، تقليل النفايات)."
+        criteria:
+          - key: circular
+            label: { fr: "Économie circulaire", ar: "الاقتصاد الدائري" }
+            when: "circular_economy == True"
+            weight: 1.0
+            evidence: [circular_economy]
+      - key: sdg_alignment
+        label: { fr: "Alignement ODD", ar: "التوافق مع أهداف التنمية" }
+        weight: 0.25
+        improvement:
+          fr: "Reliez explicitement votre projet à un ou plusieurs Objectifs de Développement Durable."
+          ar: "اربط مشروعك صراحةً بهدف أو أكثر من أهداف التنمية المستدامة."
+        criteria:
+          - key: sdg
+            label: { fr: "Alignement sur les ODD", ar: "التوافق مع الأهداف" }
+            when: "sdg_alignment == True"
+            weight: 1.0
+            evidence: [sdg_alignment]
+
+# Contradictory / unsubstantiated signal detection. Namespace = facts + composite scores
+# (score_market, ...) + sub-scores (sub_<subkey>).
+anomalies:
+  - id: traction_without_evidence
+    severity: high
+    when: "claims_traction == True and (len(get('traction_evidence', [])) == 0 or 'none' in get('traction_evidence', ['none']))"
+    message:
+      fr: "Traction commerciale revendiquée sans aucune preuve documentée."
+      ar: "جذب تجاري مُدّعى دون أي دليل موثّق."
+  - id: scalable_but_manual
+    severity: high
+    when: "manual_dependency == 'high' and geographic_potential in ['regional', 'international']"
+    message:
+      fr: "Ambition de déploiement large alors que la croissance dépend d'un accompagnement manuel intensif — contradiction de scalabilité."
+      ar: "طموح انتشار واسع بينما يعتمد النمو على مرافقة يدوية مكثفة — تناقض في قابلية التوسع."
+  - id: innovation_claim_no_tech
+    severity: medium
+    when: "innovation_novelty in ['local_first', 'breakthrough'] and tech_intensity in ['none', 'low']"
+    message:
+      fr: "Forte nouveauté revendiquée mais intensité technologique faible — différenciation difficile à défendre."
+      ar: "حداثة عالية مُدّعاة لكن كثافة تكنولوجية ضعيفة — تمايز يصعب الدفاع عنه."
+  - id: green_claim_unsubstantiated
+    severity: medium
+    when: "env_impact == 'positive' and circular_economy == False and sdg_alignment == False"
+    message:
+      fr: "Impact environnemental positif revendiqué sans pratique concrète (ni économie circulaire, ni ODD)."
+      ar: "أثر بيئي إيجابي مُدّعى دون ممارسة ملموسة (لا اقتصاد دائري ولا أهداف تنمية)."
+  - id: revenue_without_model
+    severity: medium
+    when: "get('monthly_revenue', 0) > 0 and business_model_defined == False"
+    message:
+      fr: "Revenu généré alors que le modèle économique n'est pas défini — risque de non-viabilité."
+      ar: "إيراد محقق بينما نموذج العمل غير محدد — خطر عدم الاستدامة."
